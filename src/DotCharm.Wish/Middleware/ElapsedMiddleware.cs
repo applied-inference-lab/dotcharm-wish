@@ -9,7 +9,14 @@ namespace DotCharm.Wish.Middleware;
 public static class ElapsedMiddleware
 {
     public static WishMiddleware Middleware() =>
-        MiddlewareWithFormat("elapsed time: {0}\n");
+        next => async session =>
+        {
+            var sw = Stopwatch.StartNew();
+            await next(session).ConfigureAwait(false);
+            sw.Stop();
+            var nl = session.Pty is not null ? "\r\n" : "\n";
+            Wish.Printf(session, "elapsed time: {0}" + nl, sw.Elapsed);
+        };
 
     public static WishMiddleware MiddlewareWithFormat(string format) =>
         next => async session =>

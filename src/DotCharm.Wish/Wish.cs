@@ -35,7 +35,7 @@ public static class Wish
         WriteRaw(session.OutputStream, string.Format(CultureInfo.InvariantCulture, format, args));
 
     public static void Println(ISshSession session, params object?[] values) =>
-        WriteRaw(session.OutputStream, JoinWithSpaces(values) + "\n");
+        WriteRaw(session.OutputStream, JoinWithSpaces(values) + (session.Pty is not null ? "\r\n" : "\n"));
 
     public static int WriteString(ISshSession session, string value)
     {
@@ -55,7 +55,7 @@ public static class Wish
         WriteRaw(session.ErrorStream, string.Format(CultureInfo.InvariantCulture, format, args));
 
     public static void Errorln(ISshSession session, params object?[] values) =>
-        WriteRaw(session.ErrorStream, JoinWithSpaces(values) + "\n");
+        WriteRaw(session.ErrorStream, JoinWithSpaces(values) + (session.Pty is not null ? "\r\n" : "\n"));
 
     public static void Fatal(ISshSession session, params object?[] values)
     {
@@ -80,7 +80,7 @@ public static class Wish
     }
 
     public static Task ErrorlnAsync(ISshSession session, params object?[] values) =>
-        WriteRawAsync(session.ErrorStream, JoinWithSpaces(values) + "\n");
+        WriteRawAsync(session.ErrorStream, JoinWithSpaces(values) + (session.Pty is not null ? "\r\n" : "\n"));
 
     public static async Task FatalAsync(ISshSession session, params object?[] values)
     {
