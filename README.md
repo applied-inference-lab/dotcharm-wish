@@ -96,8 +96,12 @@ Type a message and press **`Enter`** to broadcast to all connected SSH sessions 
 docker run -d --name wish-simple -p 2224:2224 dotcharm-wish-test bash -c \
   "/usr/sbin/sshd && dotnet /app/simple/SimpleSample.dll 127.0.0.1:2230"
 
-# Connect with a PTY (succeeds) or with -T (blocked by ActiveTermMiddleware):
+# Connect with a PTY (-tt): prints banner, greeting, elapsed time, and trailing comment
 docker exec -it wish-simple ssh -tt -o StrictHostKeyChecking=no -p 2224 root@127.0.0.1
+
+# Connect without a PTY (-T): blocked by ActiveTermMiddleware ("Requires an active PTY")
+docker exec -it wish-simple ssh -T -o StrictHostKeyChecking=no -p 2224 root@127.0.0.1
+
 docker rm -f wish-simple
 ```
 
