@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <PackageId>DotCharm.Wish</PackageId>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Authors>Applied Inference Lab</Authors>
     <Company>Applied Inference Lab</Company>
     <Description>A .NET 11 feature-for-feature port of Charmbracelet's Wish: build SSH apps and serve Bubble Tea TUIs over SSH with composable middleware (BubbleTea, Logging, AccessControl, ActiveTerm, RateLimiter, Recover, Elapsed, Comment, Git, SCP, TestSession) and a pluggable SSH transport layer (OpenSSH &amp; in-memory).</Description>
