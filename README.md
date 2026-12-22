@@ -102,7 +102,19 @@ docker rm -f wish-simple
 ```
 
 #### `ScpAndGitSample` (`ScpMiddleware` + `GitMiddleware` + `RateLimiterMiddleware` + `RecoverMiddleware`)
-See [docker/verify.sh](docker/verify.sh) for the full `scp` upload/download and `git clone` over OpenSSH setup.
+```bash
+# Start sshd + ScpAndGitSample
+docker run -d --name wish-scpgit -p 2224:2224 dotcharm-wish-test bash -c \
+  "sed -i 's|wish-simple-bridge|wish-scpgit-bridge|' /etc/ssh/sshd_config && /usr/sbin/sshd && dotnet /app/scpgit/ScpAndGitSample.dll"
+
+# Test SCP upload & download (-O uses legacy SCP protocol handled by ScpMiddleware)
+docker exec -it wish-scpgit bash -c 'echo "hello from scp" > /tmp/local.txt && scp -O -o StrictHostKeyChecking=no -P 2224 /tmp/local.txt root@127.0.0.1:hello.txt && scp -O -o StrictHostKeyChecking=no -P 2224 root@127.0.0.1:hello.txt /tmp/fetched.txt && cat /tmp/fetched.txt'
+
+# Test Git clone, commit, push, and re-clone over SSH
+docker exec -it wish-scpgit bash -c 'git clone -c core.sshCommand="ssh -o StrictHostKeyChecking=no -p 2224" ssh://root@127.0.0.1/demo.git /tmp/demo1 && cd /tmp/demo1 && git config user.email "demo@example.com" && git config user.name "Demo" && echo "# Hello Wish Git" > README.md && git add README.md && git commit -m "Initial commit" && git -c core.sshCommand="ssh -o StrictHostKeyChecking=no -p 2224" push origin HEAD:master'
+
+docker rm -f wish-scpgit
+```
 
 To run the automated end-to-end Docker verification suite (`SimpleSample` with/without PTY, `BubbleTeaSample`, `scp`, and `git clone` over OpenSSH):
 

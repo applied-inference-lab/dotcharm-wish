@@ -29,7 +29,9 @@ RUN printf '#!/bin/sh\nexec dotnet /app/simple/SimpleSample.dll --ssh-bridge 127
     printf '#!/bin/sh\nexec dotnet /app/bubbletea/BubbleTeaSample.dll --ssh-bridge 127.0.0.1:2231\n' > /usr/local/bin/wish-tui-bridge && \
     chmod +x /usr/local/bin/wish-tui-bridge && \
     printf '#!/bin/sh\nexec dotnet /app/multichat/MultiChatSample.dll --ssh-bridge 127.0.0.1:2232\n' > /usr/local/bin/wish-multichat-bridge && \
-    chmod +x /usr/local/bin/wish-multichat-bridge
+    chmod +x /usr/local/bin/wish-multichat-bridge && \
+    printf '#!/bin/sh\nexec dotnet /app/scpgit/ScpAndGitSample.dll --ssh-bridge 127.0.0.1:2233\n' > /usr/local/bin/wish-scpgit-bridge && \
+    chmod +x /usr/local/bin/wish-scpgit-bridge
 
 RUN echo "Port 2224" >> /etc/ssh/sshd_config && \
     echo "PermitRootLogin yes" >> /etc/ssh/sshd_config && \
