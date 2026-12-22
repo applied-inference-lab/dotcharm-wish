@@ -54,3 +54,31 @@ await server.ListenAndServeAsync();
 ```
 
 See [docs/FEATURE_PARITY.md](docs/FEATURE_PARITY.md) for the complete architecture & parity matrix.
+
+## Try It Live with Docker & OpenSSH
+
+You can spin up a self-contained OpenSSH + .NET 11 test container (`docker/Dockerfile`) to interact with `BubbleTeaSample` over a real SSH connection:
+
+```bash
+# Build the test image
+docker build -t dotcharm-wish-test -f docker/Dockerfile .
+
+# Start sshd (port 2224) + BubbleTeaSample in BrokerDaemon mode
+docker run -d --name wish-demo -p 2224:2224 dotcharm-wish-test bash -c \
+  "sed -i 's|wish-simple-bridge|wish-tui-bridge|' /etc/ssh/sshd_config && /usr/sbin/sshd && dotnet /app/bubbletea/BubbleTeaSample.dll 127.0.0.1:2231"
+
+# Connect over real OpenSSH with a PTY
+docker exec -it wish-demo ssh -tt -o StrictHostKeyChecking=no -p 2224 root@127.0.0.1
+```
+
+Press **`Space`** to bounce the Harmonica spring animation and **`q`** to quit. When finished:
+
+```bash
+docker rm -f wish-demo
+```
+
+To run the automated end-to-end Docker verification suite (`SimpleSample` with/without PTY, `BubbleTeaSample`, `scp`, and `git clone` over OpenSSH):
+
+```bash
+docker run --rm -i dotcharm-wish-test bash -s < docker/verify.sh
+```
