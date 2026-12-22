@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>DotCharm.Wish</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>Applied Inference Lab</Authors>
+    <Company>Applied Inference Lab</Company>
+    <Description>A .NET 11 feature-for-feature port of Charmbracelet's Wish: build SSH apps and serve Bubble Tea TUIs over SSH with composable middleware (BubbleTea, Logging, AccessControl, ActiveTerm, RateLimiter, Recover, Elapsed, Comment, Git, SCP, TestSession) and a pluggable SSH transport layer (OpenSSH &amp; in-memory).</Description>
+    <PackageTags>charm;wish;ssh;bubbletea;lipgloss;harmonica;bubbles;huh;tui;terminal;dotnet</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/applied-inference-lab/dotcharm-wish</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/applied-inference-lab/dotcharm-wish</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>CS1591</NoWarn>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>true</IsTrimmable>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="DotCharm.Harmonica" Version="1.0.0" />
+    <PackageReference Include="DotCharm.Lipgloss" Version="1.0.2" />
+    <PackageReference Include="DotCharm.BubbleTea" Version="1.0.9" />
+    <PackageReference Include="DotCharm.Bubbles" Version="1.0.0" />
+    <PackageReference Include="DotCharm.Huh" Version="1.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DotCharm.Wish.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" Condition="Exists('..\..\README.md')" />
+  </ItemGroup>
+
+</Project>
