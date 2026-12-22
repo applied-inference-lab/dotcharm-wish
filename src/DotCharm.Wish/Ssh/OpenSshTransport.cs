@@ -146,8 +146,13 @@ public sealed class OpenSshTransport : ISshTransport
             CancellationToken = ct,
         };
 
+        using var rawPty = hasPty && !Console.IsInputRedirected ? OpenSshBridgeClient.RawPtyGuard.TryEnter() : null;
+        var stdioIn = RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
+            ? Console.OpenStandardInput()
+            : new FileStream(new Microsoft.Win32.SafeHandles.SafeFileHandle((nint)0, ownsHandle: false), FileAccess.Read, bufferSize: 1, isAsync: false);
+
         await using var session = new OpenSshStdioSession(
-            Console.OpenStandardInput(),
+            stdioIn,
             Console.OpenStandardOutput(),
             Console.OpenStandardError(),
             user,
@@ -799,7 +804,9 @@ public static partial class OpenSshBridgeClient
                 _ = OpenSshBridgeProtocol.WriteFrameAsync(net, OpenSshBridgeProtocol.FrameType.WindowSize, buf, CancellationToken.None);
             });
 
-        var stdin = Console.OpenStandardInput();
+        var stdin = RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
+            ? Console.OpenStandardInput()
+            : new FileStream(new Microsoft.Win32.SafeHandles.SafeFileHandle((nint)0, ownsHandle: false), FileAccess.Read, bufferSize: 1, isAsync: false);
         var stdout = Console.OpenStandardOutput();
         var stderr = Console.OpenStandardError();
 
@@ -850,7 +857,7 @@ public static partial class OpenSshBridgeClient
         return exitCode;
     }
 
-    private sealed partial class RawPtyGuard : IDisposable
+    internal sealed partial class RawPtyGuard : IDisposable
     {
         private readonly byte[] _origTermios;
         private bool _disposed;

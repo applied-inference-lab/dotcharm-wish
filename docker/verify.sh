@@ -83,7 +83,7 @@ while time.time() - start < 6:
         os.write(master, b" ")
         sent_space = True
     if not sent_q and elapsed > 1.4:
-        os.write(master, b"q\n")
+        os.write(master, b"q")
         sent_q = True
     if p.poll() is not None:
         break
