@@ -87,7 +87,9 @@ docker run -d --name wish-chat -p 2224:2224 dotcharm-wish-test bash -c \
 # Open two terminals and connect with both:
 docker exec -it wish-chat ssh -tt -o StrictHostKeyChecking=no -p 2224 root@127.0.0.1
 ```
-Type a message and press **`Enter`** to broadcast to all connected SSH sessions; press **`Ctrl+C`** to quit. Clean up with `docker rm -f wish-chat`.
+Type a message and press **`Enter`** to broadcast to all connected SSH sessions (your own message appears immediately in the alt-screen chat history); press **`Ctrl+C`** to quit. Clean up with `docker rm -f wish-chat`.
+
+> **Tip for `DotCharm.BubbleTea` over SSH**: `StandardRenderer` throttles rapid updates to the configured FPS (`16ms` at 60 FPS). For bursty input or `Enter`-triggered state changes, scheduling a short `Tea.Tick` (e.g. `25ms`, as in `MultiChatSample`) ensures the final frame is flushed immediately.
 
 #### `SimpleSample` (Banner + ActiveTerm + Elapsed + Comment + Logging)
 ```bash
