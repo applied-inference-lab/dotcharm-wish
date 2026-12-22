@@ -12,10 +12,11 @@ if (args is ["--ssh-bridge", var endpoint, ..])
 var address = args.Length > 0 ? args[0] : "127.0.0.1:2232";
 var clients = new ConcurrentDictionary<string, TeaProgram>();
 
-void Broadcast(string line)
+void Broadcast(string line, string? excludeSessionId = null)
 {
-    foreach (var prog in clients.Values)
+    foreach (var (id, prog) in clients)
     {
+        if (id == excludeSessionId) continue;
         try { prog.Send(new ChatLineMsg(line)); } catch { }
     }
 }
@@ -26,7 +27,7 @@ await using var server = Wish.NewServer(
         BubbleTeaMiddleware.MiddlewareWithProgramHandler(session =>
         {
             var id = session.Context.SessionId;
-            var model = new ChatModel(session.User, text => Broadcast($"{session.User}: {text}"));
+            var model = new ChatModel(session.User, text => Broadcast($"{session.User}: {text}", excludeSessionId: id));
             var program = new TeaProgram(model, BubbleTeaMiddleware.MakeOptions(session));
             clients[id] = program;
             Broadcast($"* {session.User} joined the chat");
@@ -54,6 +55,7 @@ await server.ListenAndServeAsync(cts.Token);
 return 0;
 
 sealed record ChatLineMsg(string Line) : IMsg;
+sealed record FlushTickMsg : IMsg;
 
 sealed class ChatModel(string user, Action<string> onSend) : IModel
 {
@@ -74,13 +76,19 @@ sealed class ChatModel(string user, Action<string> onSend) : IModel
             case KeyPressMsg kp when kp.Matches("ctrl+c", "esc"):
                 return (this, Tea.Quit);
 
+            case FlushTickMsg:
+                return (this, null);
+
             case KeyPressMsg kp when kp.Matches("enter"):
                 if (!string.IsNullOrWhiteSpace(_draft))
                 {
-                    onSend(_draft);
+                    var text = _draft;
                     _draft = string.Empty;
+                    _messages.Add($"{user}: {text}");
+                    if (_messages.Count > 15) _messages.RemoveAt(0);
+                    onSend(text);
                 }
-                return (this, null);
+                return (this, Tea.Tick(TimeSpan.FromMilliseconds(25), static _ => new FlushTickMsg()));
 
             case KeyPressMsg kp when kp.Matches("backspace"):
                 if (_draft.Length > 0) _draft = _draft[..^1];
@@ -99,6 +107,6 @@ sealed class ChatModel(string user, Action<string> onSend) : IModel
     {
         var header = L.NewStyle().Bold().Foreground(L.Color("#04B575")).Render($"Wish MultiChat ({user})");
         var history = _messages.Count == 0 ? "(no messages yet)" : string.Join('\n', _messages);
-        return new View($"{header}\n\n{history}\n\n> {_draft}_");
+        return new View($"{header}\n\n{history}\n\n> {_draft}_") { AltScreen = true };
     }
 }
