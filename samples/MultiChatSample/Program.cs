@@ -15,7 +15,9 @@ var clients = new ConcurrentDictionary<string, TeaProgram>();
 void Broadcast(string line)
 {
     foreach (var prog in clients.Values)
-        prog.Send(new ChatLineMsg(line));
+    {
+        try { prog.Send(new ChatLineMsg(line)); } catch { }
+    }
 }
 
 await using var server = Wish.NewServer(
@@ -30,6 +32,18 @@ await using var server = Wish.NewServer(
             Broadcast($"* {session.User} joined the chat");
             return program;
         }),
+        next => async session =>
+        {
+            try
+            {
+                await next(session);
+            }
+            finally
+            {
+                if (clients.TryRemove(session.Context.SessionId, out _))
+                    Broadcast($"* {session.User} left the chat");
+            }
+        },
         ActiveTermMiddleware.Middleware(),
         LoggingMiddleware.Middleware()));
 

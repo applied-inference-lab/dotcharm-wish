@@ -77,6 +77,31 @@ Press **`Space`** to bounce the Harmonica spring animation and **`q`** to quit. 
 docker rm -f wish-demo
 ```
 
+### Other Samples in the Container
+
+#### `MultiChatSample` (Multi-user SSH Chat Room)
+```bash
+docker run -d --name wish-chat -p 2224:2224 dotcharm-wish-test bash -c \
+  "sed -i 's|wish-simple-bridge|wish-multichat-bridge|' /etc/ssh/sshd_config && /usr/sbin/sshd && dotnet /app/multichat/MultiChatSample.dll 127.0.0.1:2232"
+
+# Open two terminals and connect with both:
+docker exec -it wish-chat ssh -tt -o StrictHostKeyChecking=no -p 2224 root@127.0.0.1
+```
+Type a message and press **`Enter`** to broadcast to all connected SSH sessions; press **`Ctrl+C`** to quit. Clean up with `docker rm -f wish-chat`.
+
+#### `SimpleSample` (Banner + ActiveTerm + Elapsed + Comment + Logging)
+```bash
+docker run -d --name wish-simple -p 2224:2224 dotcharm-wish-test bash -c \
+  "/usr/sbin/sshd && dotnet /app/simple/SimpleSample.dll 127.0.0.1:2230"
+
+# Connect with a PTY (succeeds) or with -T (blocked by ActiveTermMiddleware):
+docker exec -it wish-simple ssh -tt -o StrictHostKeyChecking=no -p 2224 root@127.0.0.1
+docker rm -f wish-simple
+```
+
+#### `ScpAndGitSample` (`ScpMiddleware` + `GitMiddleware` + `RateLimiterMiddleware` + `RecoverMiddleware`)
+See [docker/verify.sh](docker/verify.sh) for the full `scp` upload/download and `git clone` over OpenSSH setup.
+
 To run the automated end-to-end Docker verification suite (`SimpleSample` with/without PTY, `BubbleTeaSample`, `scp`, and `git clone` over OpenSSH):
 
 ```bash

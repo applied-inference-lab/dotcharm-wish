@@ -21,12 +21,15 @@ RUN dotnet restore DotCharm.Wish.slnx && \
     dotnet build DotCharm.Wish.slnx --configuration Release --no-restore && \
     dotnet publish samples/SimpleSample/SimpleSample.csproj -c Release -o /app/simple --no-build && \
     dotnet publish samples/BubbleTeaSample/BubbleTeaSample.csproj -c Release -o /app/bubbletea --no-build && \
+    dotnet publish samples/MultiChatSample/MultiChatSample.csproj -c Release -o /app/multichat --no-build && \
     dotnet publish samples/ScpAndGitSample/ScpAndGitSample.csproj -c Release -o /app/scpgit --no-build
 
 RUN printf '#!/bin/sh\nexec dotnet /app/simple/SimpleSample.dll --ssh-bridge 127.0.0.1:2230\n' > /usr/local/bin/wish-simple-bridge && \
     chmod +x /usr/local/bin/wish-simple-bridge && \
     printf '#!/bin/sh\nexec dotnet /app/bubbletea/BubbleTeaSample.dll --ssh-bridge 127.0.0.1:2231\n' > /usr/local/bin/wish-tui-bridge && \
-    chmod +x /usr/local/bin/wish-tui-bridge
+    chmod +x /usr/local/bin/wish-tui-bridge && \
+    printf '#!/bin/sh\nexec dotnet /app/multichat/MultiChatSample.dll --ssh-bridge 127.0.0.1:2232\n' > /usr/local/bin/wish-multichat-bridge && \
+    chmod +x /usr/local/bin/wish-multichat-bridge
 
 RUN echo "Port 2224" >> /etc/ssh/sshd_config && \
     echo "PermitRootLogin yes" >> /etc/ssh/sshd_config && \
